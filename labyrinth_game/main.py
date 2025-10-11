@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 
-"""
-def main():
-    game_state = {
-        'current_room': 'entrance',  # Текущая комната игрока
-        'player_inventory': []  # Список предметов в инвентаре игрока
-    }
-
-    print('Добро пожаловать в Лабиринт сокровищ!')
-
+from .constants import ROOMS
+from .utils import describe_current_room
 
 game_state = {
         'player_inventory': [],  # Инвентарь игрока
         'current_room': 'entrance',  # Текущая комната
         'game_over': False,  # Значения окончания игры
         'steps_taken': 0  # Количество шагов
-  }
-"""
+}
 
 
 def main():
-    print("Первая попытка запустить проект!")
+    print('Добро пожаловать в Лабиринт сокровищ!')
+    describe_current_room(game_state)
+    while not game_state['game_over']:
+        # input()
+        pass
+
+
+if __name__ == "__main__":
+    main()
