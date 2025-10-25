@@ -1,10 +1,10 @@
 [tool.poetry]
 name = "project1_demyanova"
 version = "0.1.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
+description = "Консольная приключенческая игра-лабиринт с загадками и ловушками."
+authors = ["Tatyana Demyanova <DemyanovaTS@mail.ru>"]
 readme = "README.md"
-packages = [{include = "labyrinth_game"}]
+packages = [{ include = "labyrinth_game" }]
 
 [tool.poetry.dependencies]
 python = "^3.12"
@@ -21,7 +21,7 @@ project = "labyrinth_game.main:main"
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py312"
 exclude = ["venv", ".venv", "dist", "__pycache__"]
 
 [tool.ruff.lint]
