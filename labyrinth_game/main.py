@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+# ruff: noqa: I001
+
 import sys
 
-from .utils import describe_current_room, show_help, solve_puzzle
+
 from .player_actions import (
     attempt_open_treasure,
     get_input,
@@ -9,7 +11,9 @@ from .player_actions import (
     show_inventory,
     take_item,
     use_item,
-    )
+)
+from .utils import describe_current_room, show_help, solve_puzzle
+
 
 game_state = {
         'player_inventory': [],  # Инвентарь игрока

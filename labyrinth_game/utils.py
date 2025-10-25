@@ -1,4 +1,5 @@
-from typing import Callable  # stdlib
+import math
+from typing import Callable, List  # stdlib
 
 from .constants import ROOMS  # local
 
@@ -35,7 +36,6 @@ def describe_current_room(game_state):
 def solve_puzzle(
     game_state: dict, input_fn: Callable[[str], str] = input
         ) -> None:
-    # <-- добавили определение current_room
     current_room = game_state.get('current_room')
     room_info = ROOMS.get(current_room, {})
     puzzle = room_info.get('puzzle')
@@ -71,6 +71,9 @@ def show_help():
     print("  inventory       - показать инвентарь")
     print("  solve           - попытаться решить загадку в комнате")
     print("  quit            - выйти из игры")
+    print('take torch        - зажечь факел')
+    print('take sword        - добавить уверенности')
+    print('use bronze box    - открыть шкатулку')
     print("  help            - показать это сообщение")
 
 
@@ -89,15 +92,6 @@ def attempt_open_treasure(
       - В комнате есть 'treasure chest'
       - ИЛИ у игрока есть 'treasure_key' (ключ подходит сразу),
         ИЛИ игрок успешно решает загадку, защищающую сундук/дверь.
-
-    Аргументы:
-      game_state: {
-        'current_room': str,
-        'inventory': list[str],
-        ... (могут быть и другие поля: 'won', 'message', etc)
-      }
-      input_fn: функция для ввода (по умолчанию builtin input), удобно
-     для автотестов
     """
     # Достаём необходимый инвентарь
     rooms = globals().get("ROOMS", {})
@@ -168,3 +162,76 @@ def _win_finalize(game_state: dict, rooms: dict) -> None:
     # Сообщения игроку
     print("Вы открыли сундук и нашли сокровища! 🎉")
     print("Поздравляем! Вы победили.")
+
+
+def pseudo_random(seed: int, modulo: int) -> int:
+    """
+    Детерминированный генератор псевдослучайных чисел на основе синуса.
+    Возвращает целое в диапазоне [0, modulo).
+    """
+    if modulo <= 0:
+        raise ValueError("modulo должно быть положительным целым числом")
+
+    x = math.sin(seed * 12.9898) * 43758.5453
+    frac = x - math.floor(x)
+    return int(frac * modulo)
+
+
+def trigger_trap(game_state: dict) -> None:
+    """
+    Имитация срабатывания ловушки:
+      - Если инвентарь не пуст: случайно теряется один предмет.
+      - Если инвентарь пуст: есть шанс мгновенного поражения.
+    """
+    print("Ловушка активирована! Пол стал дрожать...")
+
+    inventory: List[str] = game_state.setdefault("player_inventory", [])
+    seed = int(game_state.get("steps_taken", 0))
+
+    if inventory:
+        idx = pseudo_random(seed=seed, modulo=len(inventory))
+        lost_item = inventory.pop(idx)
+        print(f"Вы потеряли предмет: {lost_item!r}.")
+    else:
+        roll = pseudo_random(seed=seed, modulo=10)  # 0..9
+        if roll < 3:
+            print("Ловушка сработала фатально. Вы проиграли.")
+            game_state["game_over"] = True
+        else:
+            print("Вам повезло — вы уцелели!")
+
+
+def random_event(game_state: dict) -> None:
+    """
+    Небольшие случайные события, вызываются
+    после каждого успешного перемещения.
+    Вероятность срабатывания ≈ 1/10. Сценарии:
+      0 — находка монетки ('coin') в текущей комнате;
+      1 — испуг (если есть 'sword', «отпугнули существо»);
+      2 — ловушка (только в 'trap_room' без 'torch' → trigger_trap()).
+    """
+    steps = int(game_state.get("steps_taken", 0))
+    current = game_state.get("current_room")
+    inventory: List[str] = game_state.setdefault("player_inventory", [])
+
+    # Событие с вероятностью ~1/10
+    if pseudo_random(steps, 10) != 0:
+        return
+
+    which = pseudo_random(steps + 1, 3)
+
+    if which == 0:
+        # Находка монетки
+        room_items = ROOMS.get(current, {}).setdefault("items", [])
+        room_items.append("coin")
+        print("На полу блеснула монетка. Здесь появилось что-то: 'coin'.")
+    elif which == 1:
+        # Испуг
+        print("Вы слышите шорох в темноте. По спине пробегает холодок…")
+        if "sword" in inventory:
+            print("Вы крепче сжимаете меч — существо отступает во тьму.")
+    else:
+        # Ловушка
+        if current == "trap_room" and "torch" not in inventory:
+            print("Опасность! В комнате без света небезопасно.")
+            trigger_trap(game_state)
