@@ -1,2 +1,5 @@
-.venv
-labyrinth_game/__pycache__
+.venv/
+.ruff_cache/
+labyrinth_game/__pycache__/
+dist/
+poetry.lock
