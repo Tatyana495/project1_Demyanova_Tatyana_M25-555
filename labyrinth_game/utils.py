@@ -1,4 +1,7 @@
+# ruff: noqa: I001
+import sys
 import math
+
 from typing import Callable, List  # stdlib
 
 from .constants import ROOMS  # local
@@ -62,7 +65,7 @@ def solve_puzzle(
         print('Неверно. Попробуйте снова.')
 
 
-def show_help():
+"""def show_help():
     print("\nДоступные команды:")
     print("  go <direction>  - перейти в направлении (north/south/east/west)")
     print("  look            - осмотреть текущую комнату")
@@ -75,6 +78,7 @@ def show_help():
     print('take sword        - добавить уверенности')
     print('use bronze box    - открыть шкатулку')
     print("  help            - показать это сообщение")
+"""
 
 
 def _norm(s) -> str:
@@ -162,6 +166,7 @@ def _win_finalize(game_state: dict, rooms: dict) -> None:
     # Сообщения игроку
     print("Вы открыли сундук и нашли сокровища! 🎉")
     print("Поздравляем! Вы победили.")
+    sys.exit('Спасибо за игру!')
 
 
 def pseudo_random(seed: int, modulo: int) -> int:

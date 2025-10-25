@@ -3,6 +3,8 @@
 
 import sys
 
+from .constants import COMMANDS
+
 
 from .player_actions import (
     attempt_open_treasure,
@@ -12,7 +14,7 @@ from .player_actions import (
     take_item,
     use_item,
 )
-from .utils import describe_current_room, show_help, solve_puzzle
+from .utils import describe_current_room, solve_puzzle
 
 
 game_state = {
@@ -38,6 +40,17 @@ def process_command(game_state, command: str) -> None:
         return
     command = command.strip()
     if not command:
+        return
+    # игнорируем случайный введённый пользователем '>'
+    if command.startswith('>'):
+        command = command[1:].strip()
+        directions = {'north', 'south', 'east', 'west'}
+    low = command.lower()
+
+    # поддержка однословных направлений без "go"
+    directions = {'north', 'south', 'east', 'west'}
+    if low in directions:
+        move_player(game_state, low)
         return
 
     parts = command.split(maxsplit=1)
@@ -70,8 +83,8 @@ def process_command(game_state, command: str) -> None:
                 attempt_open_treasure(game_state)
             else:
                 solve_puzzle(game_state)
-        case 'help':
-            show_help()
+        case "help":
+            show_help(COMMANDS)
         case 'quit':
             sys.exit('Спасибо за игру!')
         case _:
@@ -80,3 +93,10 @@ def process_command(game_state, command: str) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def show_help(commands: dict) -> None:
+    """Печатает список доступных команд."""
+    print("\nДоступные команды:")
+    for cmd, desc in commands.items():
+        print(f"  {cmd:<16} — {desc}")
